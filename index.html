@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DreamSpark Studio | O/L History Quiz Challenge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b1424;--panel:#15243a;--panel2:#1d304b;--line:#304661;--txt:#f4f7fb;--muted:#aebbd0;--gold:#f4c45b;--green:#36c78b;--red:#ff6d78}
+*{box-sizing:border-box}body{margin:0;padding:22px 13px;min-height:100vh;background:radial-gradient(circle at top,#203958,#0b1424 62%);font-family:'Noto Sans Sinhala',sans-serif;color:var(--txt)}
+main{max-width:760px;margin:auto}.head{text-align:center;margin:5px 0 22px}.logo{display:inline-grid;place-items:center;width:54px;height:54px;border-radius:17px;background:linear-gradient(135deg,#f8d36e,#e99538);color:#17243a;font-weight:900;font-size:23px}.head h1{font-size:clamp(22px,5vw,32px);margin:10px 0 3px}.head p{margin:0;color:var(--muted);font-size:13px}
+.card{background:linear-gradient(155deg,#192b44,#111d30);border:1px solid var(--line);border-radius:22px;padding:clamp(17px,4vw,28px);box-shadow:0 18px 50px #0005;margin-bottom:15px}
+h2{font-size:20px;margin:0 0 12px}.muted{color:var(--muted);font-size:13px;line-height:1.7}
+input{width:100%;background:#0f1b2d;border:1px solid #405672;border-radius:12px;padding:14px;color:white;font:inherit;margin:7px 0 13px;outline:none}input:focus{border-color:var(--gold)}
+.btn{border:0;border-radius:12px;padding:13px 18px;background:linear-gradient(135deg,#f7d16b,#e89a3b);color:#18243a;font:inherit;font-weight:800;cursor:pointer}.btn:disabled{opacity:.45;cursor:not-allowed}.btn.secondary{background:#2b405c;color:white}
+.full{width:100%}.hidden{display:none!important}.top{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:13px;margin-bottom:13px}.pill{background:#2a405e;color:#f6d57f;border-radius:30px;padding:6px 11px}.progress{height:7px;background:#2b3d56;border-radius:20px;overflow:hidden;margin-bottom:22px}.bar{height:100%;background:linear-gradient(90deg,#e99c3b,#f7d36e);width:0;transition:.25s}
+.question{font-size:clamp(19px,4vw,25px);line-height:1.7;margin:0 0 18px}.options{display:grid;gap:10px}.option{display:flex;align-items:center;gap:12px;text-align:left;background:#1b2d47;color:white;border:1px solid #3a506e;border-radius:13px;padding:13px;font:inherit;line-height:1.55;cursor:pointer}.option:hover:not(:disabled){border-color:var(--gold)}.option:disabled{cursor:default}.letter{width:29px;height:29px;flex:none;display:grid;place-items:center;border-radius:8px;background:#344b69;font-weight:800}.correct{background:#123c34;border-color:var(--green)}.correct .letter{background:var(--green);color:#10251e}.wrong{background:#452832;border-color:var(--red)}.wrong .letter{background:var(--red);color:#31121a}
+.feedback{display:none;padding:13px;margin-top:14px;border-radius:12px;line-height:1.7;font-size:13px}.feedback.show{display:block}.feedback.good{background:#123c34}.feedback.bad{background:#452832}.actions{display:flex;justify-content:flex-end;margin-top:18px}
+.rankrow{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #2b3d55}.rankrow:last-child{border:0}.rank{width:30px;height:30px;display:grid;place-items:center;border-radius:9px;background:#2b405c;color:#f5d071;font-weight:800}.rankname{flex:1;overflow-wrap:anywhere}.rankscore{font-weight:800;color:var(--gold);white-space:nowrap}.status{font-size:13px;line-height:1.6;margin-top:12px;color:var(--muted)}.status.error{color:#ff9ca3}.status.ok{color:#75e2b6}.scorebig{font-size:50px;color:var(--gold);font-weight:900;text-align:center}.center{text-align:center}
+</style></head>
+<body><main>
+<header class="head"><div class="logo">DS</div><h1>O/L ඉතිහාසය Quiz Challenge</h1><p>DreamSpark Studio • දැනුමෙන් ඉදිරියට යමු!</p></header>
+<section class="card" id="join">
+<h2>තරගයට සහභාගී වන්න</h2><p class="muted">ඔබගේ නම ඇතුළත් කර Quiz එක ආරම්භ කරන්න. නම Leaderboard එකේ පෙන්වනු ඇත.</p>
+<label for="player">ඔබගේ නම</label><input id="player" maxlength="35" placeholder="උදා: කසුන්" autocomplete="name">
+<button class="btn full" id="start">Quiz එක ආරම්භ කරන්න</button>
+<p class="status" id="setupStatus">Leaderboard එක සක්‍රීය කිරීමට SETUP.txt හි උපදෙස් අනුව Google Apps Script URL එක එක් කරන්න.</p>
+</section>
+<section class="card hidden" id="quiz">
+<div class="top"><span id="count">ප්‍රශ්නය 1 / 10</span><span class="pill" id="points">ලකුණු: 0</span></div><div class="progress"><div class="bar" id="bar"></div></div>
+<h2 class="question" id="question"></h2><div class="options" id="options"></div><div class="feedback" id="feedback" aria-live="polite"></div>
+<div class="actions"><button class="btn" id="next" disabled>ඊළඟ ප්‍රශ්නය →</button></div>
+</section>
+<section class="card hidden center" id="result">
+<div class="scorebig" id="finalScore">0/10</div><h2 id="resultHeading">හොඳ උත්සාහයක්!</h2><p class="muted" id="resultText"></p><p class="status" id="saveStatus"></p>
+<button class="btn full" onclick="restart()">නැවත Quiz කරන්න</button>
+</section>
+<section class="card" id="leaderboard">
+<h2>🏆 Top 10 Leaderboard</h2><p class="muted">වැඩිම ලකුණු ලබාගත් ක්‍රීඩකයන් මෙහි පෙන්වයි.</p><div id="rankings"><p class="muted">Leaderboard එක load වෙමින් පවතී...</p></div><button class="btn secondary full" id="refresh" style="margin-top:14px">Leaderboard යාවත්කාලීන කරන්න</button>
+</section>
+<footer class="muted center">© DreamSpark Studio • O/L අධ්‍යාපනික Quiz</footer>
+</main>
+<script>
+// Google Apps Script Web App URL එක මෙහි දමන්න. උදා: https://script.google.com/macros/s/...../exec
+const API_URL = "https://script.google.com/macros/s/AKfycbxVSvEFzBBh1r00_PMRbKxeiQMdnzp0a3nFBCfeOa0JvT5xvD12XQuqY4HQfDvgY834/exec";
+const questions=[
+{q:"ශ්‍රී ලංකාවට නිදහස ලැබුණේ කවදාද?",a:["1948 පෙබරවාරි 4","1947 පෙබරවාරි 4","1956 මැයි 22","1948 මැයි 22"],c:0,e:"ශ්‍රී ලංකාව 1948 පෙබරවාරි 4 දින බ්‍රිතාන්‍ය පාලනයෙන් නිදහස ලැබීය."},
+{q:"1815 උඩරට ගිවිසුම අත්සන් කිරීමෙන් පසු උඩරට රාජ්‍යයේ පාලන බලය පැවරුණේ කාටද?",a:["පෘතුගීසීන්ට","ලන්දේසීන්ට","බ්‍රිතාන්‍ය කිරීටයට","ප්‍රංශයට"],c:2,e:"1815 උඩරට ගිවිසුමෙන් උඩරට රාජධානියේ පාලන බලය බ්‍රිතාන්‍ය කිරීටයට පැවරුණි."},
+{q:"පොළොන්නරු යුගයේ ප්‍රසිද්ධ ශ්‍රේෂ්ඨ පාලකයෙකු වන්නේ කවුද?",a:["දුටුගැමුණු රජතුමා","මහා පරාක්‍රමබාහු රජතුමා","දේවානම්පියතිස්ස රජතුමා","වළගම්බා රජතුමා"],c:1,e:"මහා පරාක්‍රමබාහු රජතුමා පොළොන්නරු යුගයේ ප්‍රසිද්ධ පාලකයෙකි."},
+{q:"පරාක්‍රම සමුද්‍රය ඉදිකිරීමේ ගෞරවය හිමිවන්නේ කාටද?",a:["නිශ්ශංකමල්ල රජතුමා","මහා පරාක්‍රමබාහු රජතුමා","සේන රජතුමා","කීර්ති ශ්‍රී රාජසිංහ රජතුමා"],c:1,e:"පරාක්‍රම සමුද්‍රය මහා පරාක්‍රමබාහු රජතුමාගේ වාරිමාර්ග කාර්යයන් අතර ප්‍රධාන තැනක් ගනී."},
+{q:"1818 කැරැල්ල සාමාන්‍යයෙන් හැඳින්වෙන්නේ කුමන නමින්ද?",a:["මාතලේ කැරැල්ල","ඌව වෙල්ලස්ස කැරැල්ල","1848 කැරැල්ල","මුල්ලේරියාව සටන"],c:1,e:"1818 දී බ්‍රිතාන්‍ය පාලනයට එරෙහිව ඇති වූ විරෝධය ඌව වෙල්ලස්ස කැරැල්ල ලෙස හැඳින්වේ."},
+{q:"1848 කැරැල්ලේ ප්‍රසිද්ධ නායකයෙකු වන්නේ කවුද?",a:["පුරන් අප්පු","මිහිඳු හිමි","ඩී. එස්. සේනානායක","හෙන්රි පේද්‍රිස්"],c:0,e:"පුරන් අප්පු 1848 කැරැල්ලේ ප්‍රධාන නායකයෙකු ලෙස ප්‍රසිද්ධය."},
+{q:"කාර්මික විප්ලවය මුලින්ම ආරම්භ වූයේ කුමන රටේද?",a:["ප්‍රංශය","ජර්මනිය","එංගලන්තය","ඉතාලිය"],c:2,e:"කාර්මික විප්ලවය 18 වැනි සියවසේදී මුලින්ම බ්‍රිතාන්‍යයේ ආරම්භ විය."},
+{q:"ප්‍රංශ විප්ලවය ආරම්භ වූ වර්ෂය කුමක්ද?",a:["1776","1789","1815","1848"],c:1,e:"ප්‍රංශ විප්ලවය ආරම්භ වූයේ 1789 වර්ෂයේදීය."},
+{q:"පළමු ලෝක යුද්ධය පැවති කාලය කුමක්ද?",a:["1905–1910","1914–1918","1939–1945","1918–1922"],c:1,e:"පළමු ලෝක යුද්ධය 1914 සිට 1918 දක්වා පැවතුණි."},
+{q:"එක්සත් ජාතීන්ගේ සංවිධානය නිල වශයෙන් පිහිටුවූ දිනය කුමක්ද?",a:["1945 ඔක්තෝබර් 24","1948 පෙබරවාරි 4","1919 ජූනි 28","1939 සැප්තැම්බර් 1"],c:0,e:"එක්සත් ජාතීන්ගේ සංවිධානයේ ප්‍රඥප්තිය 1945 ඔක්තෝබර් 24 දින බලාත්මක විය."}
+];
+let current=0,score=0,player="",locked=false;
+const el=id=>document.getElementById(id);
+function configured(){return API_URL.startsWith("https://script.google.com/")&&!API_URL.includes("PASTE_")}
+el("start").onclick=()=>{player=el("player").value.trim();if(!player){el("setupStatus").textContent="කරුණාකර ඔබගේ නම ඇතුළත් කරන්න.";el("player").focus();return}current=0;score=0;el("join").classList.add("hidden");el("result").classList.add("hidden");el("quiz").classList.remove("hidden");render()};
+function render(){locked=false;let q=questions[current];el("count").textContent=`ප්‍රශ්නය ${current+1} / ${questions.length}`;el("points").textContent=`ලකුණු: ${score}`;el("bar").style.width=`${current/questions.length*100}%`;el("question").textContent=q.q;el("options").innerHTML="";el("feedback").className="feedback";el("feedback").textContent="";el("next").disabled=true;el("next").textContent=current===questions.length-1?"ප්‍රතිඵල බලන්න":"ඊළඟ ප්‍රශ්නය →";q.a.forEach((a,i)=>{let b=document.createElement("button");b.className="option";let l=document.createElement("span");l.className="letter";l.textContent="ABCD"[i];let t=document.createElement("span");t.textContent=a;b.append(l,t);b.onclick=()=>answer(i);el("options").append(b)})}
+function answer(i){if(locked)return;locked=true;let q=questions[current],ok=i===q.c;if(ok)score++;[...el("options").children].forEach((b,j)=>{b.disabled=true;if(j===q.c)b.classList.add("correct");else if(j===i)b.classList.add("wrong")});el("points").textContent=`ලකුණු: ${score}`;el("feedback").className="feedback show "+(ok?"good":"bad");el("feedback").textContent=(ok?"✓ නිවැරදියි! ":"✕ වැරදියි! නිවැරදි පිළිතුර: "+q.a[q.c]+" ")+q.e;el("next").disabled=false}
+el("next").onclick=()=>{if(!locked)return;current++;if(current<questions.length)render();else finish()};
+async function finish(){el("quiz").classList.add("hidden");el("result").classList.remove("hidden");el("bar").style.width="100%";el("finalScore").textContent=`${score}/${questions.length}`;el("resultHeading").textContent=score>=8?"විශිෂ්ටයි! 🎉":score>=5?"හොඳ උත්සාහයක්! 👏":"තවත් පුහුණු වෙමු! 💪";el("resultText").textContent=`${player}, ප්‍රශ්න ${questions.length} න් ${score} කට නිවැරදිව පිළිතුරු දුන්නා.`;el("saveStatus").textContent="";if(!configured()){el("saveStatus").textContent="Leaderboard එක සක්‍රීය කිරීමට පළමුව SETUP.txt හි Google Apps Script සකස් කරන්න.";return}el("saveStatus").textContent="ඔබගේ ලකුණු Leaderboard එකට යවමින් පවතී...";try{await fetch(API_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({name:player,score:score,total:questions.length})});el("saveStatus").textContent="ලකුණු යැවීමේ ඉල්ලීම යවා ඇත. Leaderboard එක refresh කර බලන්න.";setTimeout(loadBoard,1800)}catch(e){el("saveStatus").textContent="ලකුණු යැවීමට නොහැකි වුණා. නැවත උත්සාහ කරන්න."}}
+function restart(){current=0;score=0;el("result").classList.add("hidden");el("join").classList.remove("hidden")}
+async function loadBoard(){if(!configured()){el("rankings").innerHTML='<p class="muted">Leaderboard එක සක්‍රීය කිරීමට Google Apps Script URL එක සකස් කළ යුතුයි.</p>';return}try{let r=await fetch(API_URL+"?action=top");let data=await r.json();if(!data.entries||!data.entries.length){el("rankings").innerHTML='<p class="muted">තවම ලකුණු ඇතුළත් කර නැහැ. පළමු Quiz එක ඔබ කරන්න!</p>';return}el("rankings").innerHTML="";data.entries.slice(0,10).forEach((x,i)=>{let row=document.createElement("div");row.className="rankrow";let rank=document.createElement("span");rank.className="rank";rank.textContent=i+1;let name=document.createElement("span");name.className="rankname";name.textContent=x.name;let sc=document.createElement("span");sc.className="rankscore";sc.textContent=`${x.score}/${x.total}`;row.append(rank,name,sc);el("rankings").append(row)})}catch(e){el("rankings").innerHTML='<p class="muted">Leaderboard එක load කරන්න බැහැ. URL සහ deployment settings පරීක්ෂා කරන්න.</p>'}}
+el("refresh").onclick=loadBoard;loadBoard();
+</script></body></html>
